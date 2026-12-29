@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "a-ponte-hill-valley"
 version = "1.0.0"
 description = "A Ponte: servidor MCP das salas e agente A2A que o consome por dentro."
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "mcp==2.4.1",
     "mcp-types==2.4.1",

@@ -109,6 +109,19 @@ Um `requestState` adulterado, expirado ou selado com outra chave falha na verifi
 - **Servidor MCP:** o `requestState` carrega tudo o que o servidor precisa para reconstruir o pedido — sala, início, fim, responsável, a pergunta feita e a resposta. **Nada é guardado em memória entre o `input_required` e o retry.** Por isso um retry apresentado depois de o processo ser reiniciado funciona: o estado viajou no token, não no processo. As reservas, sim, ficam em memória e não sobrevivem a um restart — o enunciado permite.
 - **Agente:** o `requestState` fica guardado no campo `Tarefa.request_state`, indexado pelo id da Task, em memória. O agente **não** reconstrói o pedido a partir dele, apenas o devolve.
 
+### Versão do Python: o SDK exige 3.11, não 3.10
+
+O enunciado pede Python "3.10 ou superior" para o pacote `mcp`. Na versão alinhada à revisão `2026-07-28` (**2.4.1**), o SDK e seus pares exigem **3.11 ou superior**. Evidência, direto do campo `Requires-Python` dos metadados das distribuições instaladas:
+
+```
+mcp-2.4.1:        >=3.11
+mcp_types-2.4.1:  >=3.11
+starlette-1.11.2: >=3.11
+uvicorn-0.58.0:   >=3.11
+```
+
+O `requires-python` do `pyproject.toml` reflete a realidade (`>=3.11`); fixá-lo em `>=3.10` faria o `pip` recusar a instalação num ambiente 3.10. Não é algo que se contorne reescrevendo o protocolo — a alternativa seria descer para uma linha do SDK que não expressa MRTR. A entrega foi verificada em **Python 3.11 e 3.14**.
+
 ### Outras decisões
 
 - **A capability de elicitation é declarada com um callback que falha de propósito.** No SDK, `elicitation_capabilities` não tem efeito sem um `elicitation_callback`. Como o agente dirige o MRTR à mão (via `session.call_tool(..., allow_input_required=True)`, que devolve o `input_required` cru), o callback nunca deve ser chamado — e ele levanta `ElicitacaoNaoEsperada` se for, para que o ciclo jamais feche silenciosamente em vez de pausar a Task. O comentário no topo de `agente/host_mcp.py` registra o porquê.

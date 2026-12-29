@@ -111,8 +111,10 @@ class HostMCP:
         """True quando a falha e de conexao, e nao do protocolo ou do dominio."""
         if isinstance(exc, (ConnectionError, OSError, TimeoutError)):
             return True
+        # O SDK usa task groups, entao a causa real costuma vir embrulhada num
+        # ExceptionGroup: e preciso descer nos filhos para classificar.
         if isinstance(exc, BaseExceptionGroup):
-            return any(HostMCP._parece_transporte(e) for e in exc.exceptions)
+            return any(HostMCP._parece_transporte(filho) for filho in exc.exceptions)
         nome = type(exc).__module__
         return nome.startswith("httpx") or nome.startswith("httpcore")
 
