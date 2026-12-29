@@ -25,6 +25,7 @@ from mcp_types import (
     ElicitationCapability,
     Implementation,
     InputRequiredResult,
+    PaginatedRequestParams,
 )
 
 PROTOCOLO = "2026-07-28"
@@ -137,7 +138,9 @@ class HostMCP:
             return
 
         async def _fazer(cliente: Client) -> tuple[list[str], str]:
-            listagem = await cliente.session.list_tools()
+            listagem = await cliente.session.list_tools(
+                params=PaginatedRequestParams(_meta=_meta(traceparent))
+            )
             leitura = await cliente.session.read_resource(
                 URI_POLITICA, meta=_meta(traceparent)
             )

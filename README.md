@@ -123,7 +123,7 @@ Um `requestState` adulterado, expirado ou selado com outra chave falha na verifi
 Última execução, com os dois processos recém-iniciados, terminando com código de saída `0`:
 
 ```
-trace-id desta execucao: 162031e1df3b06e5a35ab184c04fee3d
+trace-id desta execucao: f867d2cade21380732e75fd29108f421
 procure esse valor no stderr do servidor MCP para conferir a propagacao do traceparent.
 
 PASS 01 tools/list traz as tres tools
@@ -169,18 +169,18 @@ resumo: 36 passaram, 0 falharam, de 36 verificacoes
 
 ### Evidências no stderr do servidor MCP
 
-Com o trace-id `162031e1...` da execução acima, o stderr mostra (recortado):
+Com o trace-id `f867d2ca...` da execução acima, o stderr mostra (recortado, com os ids truncados):
 
 ```
-[central-de-salas] method=tools/list id=1 alvo=- traceparent=-
-[central-de-salas] method=resources/read id=2 alvo=politica://uso traceparent=00-162031e1df3b06e5a35ab184c04fee3d-...-01
-[central-de-salas] method=tools/call id=3 alvo=reservar_sala traceparent=00-162031e1df3b06e5a35ab184c04fee3d-...-01
-[central-de-salas] method=tools/call id=4 alvo=reservar_sala traceparent=00-162031e1df3b06e5a35ab184c04fee3d-...-01
+[central-de-salas] method=tools/list id=1 alvo=- traceparent=00-f867d2cade21380732e75fd29108f421-...-01
+[central-de-salas] method=resources/read id=2 alvo=politica://uso traceparent=00-f867d2cade21380732e75fd29108f421-...-01
+[central-de-salas] method=tools/call id=3 alvo=reservar_sala traceparent=00-f867d2cade21380732e75fd29108f421-...-01
+[central-de-salas] method=tools/call id=4 alvo=reservar_sala traceparent=00-f867d2cade21380732e75fd29108f421-...-01
 ```
 
 Três coisas se leem daí:
 
-1. O **`tools/list` vem antes do primeiro `tools/call`** de uma Task — as tools são descobertas em runtime, não carregadas de uma lista fixa.
+1. O **`tools/list` vem antes do primeiro `tools/call`** de uma Task — as tools são descobertas em runtime, não carregadas de uma lista fixa. Todos os requests do agente (descoberta, resource e chamadas) carregam o mesmo `trace-id`, que é o que o cliente A2A mandou no header.
 2. O **`traceparent` do header A2A chega ao servidor MCP** com o mesmo `trace-id` que o validador imprimiu na primeira linha.
 3. O **par da reserva que passou pela pausa** é `id=3` (pedido original, que voltou `input_required`) e `id=4` (retry, com `inputResponses` e o `requestState`): **ids diferentes**, porque são requests independentes.
 
